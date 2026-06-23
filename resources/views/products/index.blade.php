@@ -11,7 +11,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z"/>
         </svg>
-        Panel de Productos
+        Productos
     </span>
 </nav>
 
@@ -328,6 +328,8 @@
                         </div>
                         <div class="col-12">
                             <div class="form-check form-switch">
+                                {{-- Hidden garantiza que activo=0 llegue al request cuando el checkbox está desmarcado --}}
+                                <input type="hidden" name="activo" value="0">
                                 <input class="form-check-input" type="checkbox" name="activo" id="edit-activo" value="1">
                                 <label class="form-check-label" for="edit-activo">Producto activo</label>
                             </div>

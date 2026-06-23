@@ -34,7 +34,7 @@ class UpdateProductRequest extends FormRequest
             'categoria' => 'nullable|string|max:100',
             'precio' => 'nullable|numeric|min:0',
             'stock' => 'nullable|integer|min:0',
-            'activo' => 'nullable|boolean',
+            'activo' => 'required|boolean',
         ];
     }
 
@@ -57,7 +57,7 @@ class UpdateProductRequest extends FormRequest
             'stock.nullable' => 'El stock del producto es obligatorio.',
             'stock.integer' => 'El stock del producto debe ser un número entero.',
             'stock.min' => 'El stock del producto no puede ser negativo.',
-            'activo.nullable' => 'El campo activo es obligatorio.',
+            'activo.required' => 'El campo activo es obligatorio.',
             'activo.boolean' => 'El campo activo debe ser verdadero o falso.',
         ];
     }
@@ -72,5 +72,12 @@ class UpdateProductRequest extends FormRequest
             'stock' => 'stock del producto',
             'activo' => 'estado activo del producto',
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'activo' => $this->boolean('activo'),
+        ]);
     }
 }
