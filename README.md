@@ -1,22 +1,25 @@
-# Product Migration - MySQL to PostgreSQL
+# Product Migration - MySQL to PostgreSQL with Laravel
 
 ## Descripción
 
-Este proyecto contiene la migración de una tabla de productos originalmente definida en MySQL hacia una estructura compatible con PostgreSQL utilizando Laravel.
+Este proyecto consiste en la migración de una estructura de datos originalmente creada en MySQL hacia PostgreSQL utilizando Laravel.
 
-Se incluye:
+Además de la migración de la base de datos, se implementó una capa básica de gestión de productos mediante:
 
-* Script SQL original en MySQL.
-* Script SQL adaptado para PostgreSQL.
-* Migración de Laravel para crear la tabla `productos`.
-* Modelo Eloquent `Product`.
-* Datos de ejemplo para validar la migración.
+* Modelo Eloquent.
+* Migración Laravel.
+* Controlador para operaciones CRUD.
+* Validación mediante Form Requests.
+* Rutas RESTful.
+* Scripts SQL de origen y destino.
 
 ---
 
-## Estructura Original (MySQL)
+## Base de Datos Original (MySQL)
 
-La base de datos original contiene una tabla llamada `productos` con la siguiente información:
+La base de datos original contiene una tabla llamada `productos` con información de inventario.
+
+### Estructura
 
 | Campo          | Tipo               |
 | -------------- | ------------------ |
@@ -29,117 +32,196 @@ La base de datos original contiene una tabla llamada `productos` con la siguient
 | activo         | TINYINT(1)         |
 | fecha_registro | DATETIME           |
 
-Características principales:
-
-* Llave primaria autoincremental.
-* SKU único.
-* Campo booleano representado mediante `TINYINT(1)`.
-* Fecha de registro con valor por defecto `CURRENT_TIMESTAMP`.
-
 ---
 
-## Adaptación para PostgreSQL
+## Adaptación a PostgreSQL
 
-Durante la migración se realizaron los siguientes cambios:
+Durante la migración se realizaron las siguientes conversiones:
 
-| MySQL          | PostgreSQL                                   |
-| -------------- | -------------------------------------------- |
-| AUTO_INCREMENT | BIGSERIAL / identidad gestionada por Laravel |
-| TINYINT(1)     | BOOLEAN                                      |
-| DATETIME       | TIMESTAMP                                    |
-| 1 / 0          | TRUE / FALSE                                 |
+| MySQL          | PostgreSQL        |
+| -------------- | ----------------- |
+| AUTO_INCREMENT | IDENTITY / SERIAL |
+| TINYINT(1)     | BOOLEAN           |
+| DATETIME       | TIMESTAMP         |
+| 1 / 0          | TRUE / FALSE      |
 
-Ejemplo:
+Se conservaron:
 
-```sql
-activo TINYINT(1)
-```
-
-se transforma en:
-
-```sql
-activo BOOLEAN
-```
-
-y los valores:
-
-```sql
-1
-0
-```
-
-pasan a:
-
-```sql
-TRUE
-FALSE
-```
+* Llave primaria.
+* Restricción UNIQUE sobre SKU.
+* Precisión decimal para precios.
+* Fecha de registro.
+* Datos de ejemplo.
 
 ---
 
 ## Migración Laravel
 
-La tabla se crea mediante una migración utilizando el Schema Builder de Laravel:
-
-```php
-Schema::create('productos', function (Blueprint $table) {
-    $table->id();
-    $table->string('nombre', 150);
-    $table->string('sku', 50)->unique();
-    $table->string('categoria', 100);
-    $table->decimal('precio', 10, 2);
-    $table->integer('stock');
-    $table->boolean('activo')->default(true);
-    $table->timestamp('fecha_registro')->useCurrent();
-});
-```
-
----
-
-## Modelo Eloquent
-
-El modelo `Product` representa la tabla `productos`.
+La tabla `productos` fue recreada mediante una migración de Laravel utilizando el Schema Builder.
 
 Características:
 
-* Nombre de tabla personalizado.
-* Timestamps deshabilitados.
-* Campos asignables mediante `fillable`.
-* Conversión automática de tipos mediante `casts`.
-
-```php
-class Product extends Model
-{
-    protected $table = 'productos';
-
-    public $timestamps = false;
-
-    protected $fillable = [
-        'nombre',
-        'sku',
-        'categoria',
-        'precio',
-        'stock',
-        'activo',
-        'fecha_registro',
-    ];
-
-    protected $casts = [
-        'precio' => 'decimal:2',
-        'activo' => 'boolean',
-        'fecha_registro' => 'datetime',
-    ];
-}
-```
+* Identificador autoincremental.
+* SKU único.
+* Precio decimal con precisión `(10,2)`.
+* Campo booleano para estado activo.
+* Fecha de registro automática.
 
 ---
 
-## Archivos Incluidos
+## Modelo Product
+
+Se creó el modelo `Product` para representar la tabla `productos`.
+
+### Configuración
+
+* Tabla personalizada: `productos`
+* Timestamps deshabilitados
+* Campos asignables mediante `$fillable`
+* Conversión automática de tipos mediante `$casts`
+
+Tipos convertidos:
+
+| Campo          | Cast      |
+| -------------- | --------- |
+| precio         | decimal:2 |
+| activo         | boolean   |
+| fecha_registro | datetime  |
+
+---
+
+## Controlador
+
+Se implementó `ProductController` para gestionar productos.
+
+### Funcionalidades
+
+#### Listar productos
+
+```php
+GET /products
+```
+
+Obtiene todos los registros y los envía a la vista.
+
+#### Crear producto
+
+```php
+POST /products
+```
+
+* Valida la información recibida.
+* Inicia una transacción.
+* Guarda el producto.
+* Registra errores en logs en caso de fallo.
+
+#### Actualizar producto
+
+```php
+PUT/PATCH /products/{product}
+```
+
+* Valida la información.
+* Actualiza únicamente los campos permitidos.
+* Utiliza transacciones para garantizar consistencia.
+
+#### Eliminar producto
+
+```php
+DELETE /products/{product}
+```
+
+* Elimina el registro.
+* Utiliza transacciones.
+* Registra errores mediante Laravel Log.
+
+---
+
+## Validaciones
+
+### StoreProductRequest
+
+Validaciones para creación:
+
+* nombre requerido
+* sku requerido y único
+* categoria requerida
+* precio numérico y mayor o igual a cero
+* stock entero y mayor o igual a cero
+* activo booleano
+
+Además:
+
+```php
+activo = true
+```
+
+por defecto cuando no es enviado.
+
+### UpdateProductRequest
+
+Validaciones para actualización:
+
+* Todos los campos son opcionales.
+* Se mantiene la restricción de SKU único ignorando el producto actual.
+* Validaciones de tipo y longitud equivalentes a las de creación.
+
+---
+
+## Rutas
+
+Se utilizaron rutas tipo Resource de Laravel:
+
+```php
+Route::resource('products', ProductController::class)
+    ->only([
+        'index',
+        'store',
+        'update',
+        'destroy'
+    ]);
+```
+
+Endpoints disponibles:
+
+| Método    | Endpoint            | Acción     |
+| --------- | ------------------- | ---------- |
+| GET       | /products           | Listar     |
+| POST      | /products           | Crear      |
+| PUT/PATCH | /products/{product} | Actualizar |
+| DELETE    | /products/{product} | Eliminar   |
+
+---
+
+## Estructura del Proyecto
 
 ```text
+app/
+├── Http/
+│   ├── Controllers/
+│   │   └── ProductController.php
+│   │
+│   └── Requests/
+│       ├── StoreProductRequest.php
+│       └── UpdateProductRequest.php
+│
+├── Models/
+│   └── Product.php
+
 database/
 ├── migrations/
+│   └── create_productos_table.php
+│
+└── scripts/
+    ├── data_pgsql.sql
+    └── respaldo_origen.sql
 
+routes/
+└── web.php
+
+resources/
+└── views/
+    └── products/
 ```
 
 ---
@@ -152,27 +234,26 @@ database/
 php artisan migrate
 ```
 
-### Cargar datos de prueba
+### Cargar datos de ejemplo
 
-Ejecutar el archivo:
+Ejecutar el script PostgreSQL incluido en el proyecto.
 
-```sql
-productos_postgresql.sql
+### Iniciar servidor local
+
+```bash
+php artisan serve
 ```
-
-sobre una base de datos PostgreSQL.
 
 ---
 
-## Resultado
+## Consideraciones
 
-La estructura original de MySQL fue migrada exitosamente a PostgreSQL conservando:
-
-* Integridad de datos.
-* Restricciones de unicidad.
-* Tipos de datos equivalentes.
-* Compatibilidad con Eloquent ORM.
-* Compatibilidad con Laravel Migrations.
+* Se mantuvo compatibilidad con la estructura original.
+* Se adaptaron los tipos de datos a PostgreSQL.
+* Se implementó validación centralizada mediante Form Requests.
+* Se utilizaron transacciones para operaciones de escritura.
+* Se registran errores mediante el sistema de logs de Laravel.
+* Las vistas Blade fueron creadas como estructura base para futuras implementaciones de interfaz.
 
 ```
 ```
