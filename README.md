@@ -336,6 +336,3 @@ La vista principal incluye indicadores rápidos:
 * Productos con stock bajo (≤ 5).
 * Total de categorías registradas.
 
-```
-```
-
