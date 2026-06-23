@@ -257,3 +257,85 @@ php artisan serve
 
 ```
 ```
+
+## Frontend
+
+Se desarrolló una interfaz web para la gestión de productos utilizando Blade Templates y Bootstrap 5.
+
+### Tecnologías utilizadas
+
+* Laravel Blade
+* Bootstrap 5 (archivos locales)
+* SweetAlert2 (archivos locales)
+* JavaScript Vanilla
+
+Los assets de Bootstrap y SweetAlert2 fueron incorporados dentro del directorio `public/` para evitar dependencias externas mediante CDN.
+
+---
+
+## Funcionalidades de la Interfaz
+
+### Gestión de Productos
+
+* Crear productos mediante modal.
+* Editar productos mediante modal.
+* Eliminar productos con confirmación de seguridad.
+* Visualización de todos los productos registrados.
+
+### Búsqueda y Filtrado
+
+* Búsqueda en tiempo real por:
+
+  * Nombre
+  * SKU
+  * Categoría
+
+* Filtro por categoría.
+
+* Filtro por estado (activo/inactivo).
+
+### Ordenamiento
+
+La tabla permite ordenar por:
+
+* Nombre
+* SKU
+* Categoría
+* Precio
+* Stock
+* Estado
+* Fecha de registro
+
+en orden ascendente y descendente.
+
+### Paginación
+
+Se implementó paginación del lado cliente mediante JavaScript para mejorar la navegación de registros.
+
+### Exportación
+
+Permite exportar los productos visibles según los filtros aplicados a un archivo CSV.
+
+### Alertas
+
+Se utilizan alertas SweetAlert2 para:
+
+* Confirmación de eliminación.
+* Mensajes de éxito.
+* Mensajes de error.
+* Notificaciones de exportación.
+
+---
+
+## Dashboard
+
+La vista principal incluye indicadores rápidos:
+
+* Total de productos.
+* Productos activos.
+* Productos con stock bajo (≤ 5).
+* Total de categorías registradas.
+
+```
+```
+
